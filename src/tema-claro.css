@@ -1,0 +1,185 @@
+/* Acabamento exclusivo do tema claro; as telas compartilham a mesma paleta. */
+:root:not([data-tema='escuro']) {
+  --cor-fundo: #f7f8fc;
+  --cor-superficie: #ffffff;
+  --cor-superficie-secundaria: #f0f2f8;
+  --cor-texto: #25283d;
+  --cor-texto-secundario: #62677d;
+  --cor-borda: #e3e6f0;
+  --cor-primaria: #6246d4;
+  --cor-primaria-hover: #5135bc;
+  --cor-destaque-fundo: #f0ebff;
+  --sombra-clara: 0 4px 8px -6px rgb(35 29 73 / 12%),
+    0 16px 40px -20px rgb(35 29 73 / 14%);
+}
+
+:root:not([data-tema='escuro']) .app-pagina {
+  background: radial-gradient(ellipse at 0 0, #eee9ff 0, transparent 42%),
+    var(--cor-fundo);
+}
+
+:root:not([data-tema='escuro']) :is(.login-page, .novo-chamado, .detalhes, .usuarios) {
+  background: transparent;
+}
+
+:root:not([data-tema='escuro']) .dashboard-header {
+  background: rgb(255 255 255 / 92%);
+  border-bottom-color: #ebeaf3;
+  box-shadow: 0 4px 24px rgb(35 29 73 / 3%);
+}
+
+:root:not([data-tema='escuro']) .marca-icone {
+  background: linear-gradient(145deg, #8468ec, #6246d4);
+  box-shadow: 0 4px 12px rgb(98 70 212 / 22%);
+}
+
+:root:not([data-tema='escuro']) :is(.dashboard-titulo h1, .usuarios-header h1, .detalhes-topo h1, .novo-chamado-card h1) {
+  font-size: clamp(25px, 2.5vw, 32px);
+  font-weight: 700;
+  letter-spacing: -1px;
+  line-height: 1.2;
+}
+
+:root:not([data-tema='escuro']) .dashboard-filtros {
+  padding: 12px;
+  background: rgb(255 255 255 / 80%);
+  border: 1px solid var(--cor-borda);
+  border-radius: 16px;
+  box-shadow: 0 3px 12px rgb(35 29 73 / 3%);
+}
+
+:root:not([data-tema='escuro']) .dashboard-filtros :is(input, select) {
+  background: #f8f9fc;
+  border-color: transparent;
+  border-radius: 10px;
+}
+
+:root:not([data-tema='escuro']) .quadro-coluna {
+  background: linear-gradient(180deg, var(--cor-topo-coluna) 0, #f4f5fa 190px);
+  border: 1px solid #d4d8e6;
+  border-radius: 18px;
+  box-shadow: 0 4px 16px rgb(35 29 73 / 5%);
+}
+
+:root:not([data-tema='escuro']) .coluna-aberto {
+  --cor-coluna: #6741c7;
+  --cor-topo-coluna: #e4d8fb;
+}
+
+:root:not([data-tema='escuro']) .coluna-concluido {
+  --cor-coluna: #187343;
+  --cor-topo-coluna: #d4ecde;
+}
+
+:root:not([data-tema='escuro']) .coluna-fechado {
+  --cor-coluna: #4e5972;
+  --cor-topo-coluna: #dbe1ed;
+}
+
+:root:not([data-tema='escuro']) .coluna-cabecalho {
+  padding: 20px;
+  background: transparent;
+}
+
+:root:not([data-tema='escuro']) .coluna-cabecalho h2 {
+  font-size: 15px;
+  color: #25283d;
+}
+
+:root:not([data-tema='escuro']) .coluna-ponto {
+  width: 9px;
+  height: 9px;
+}
+
+:root:not([data-tema='escuro']) .coluna-contador {
+  border: 0;
+  border-radius: 8px;
+  padding: 5px 10px;
+  min-width: 28px;
+  text-align: center;
+  background: var(--cor-coluna);
+  color: #fff;
+  font-weight: 700;
+}
+
+:root:not([data-tema='escuro']) .coluna-vazia {
+  background: transparent;
+  border: 0;
+  color: #505970;
+  padding: 30px 16px;
+}
+
+:root:not([data-tema='escuro']) .quadro-cartao {
+  border-color: #e8e9f2;
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: var(--sombra-clara);
+}
+
+:root:not([data-tema='escuro']) .quadro-cartao:hover {
+  border-color: #b9a7ee;
+  box-shadow: 0 8px 24px rgb(98 70 212 / 12%);
+}
+
+:root:not([data-tema='escuro']) .cartao-tipo {
+  background: var(--cor-destaque-fundo);
+  color: #6246b7;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+:root:not([data-tema='escuro']) .cartao-rodape > span {
+  color: var(--cor-primaria);
+  font-weight: 600;
+}
+
+:root:not([data-tema='escuro']) :is(.login-card, .novo-chamado-card, .detalhes-card, .detalhes-acoes, .usuarios-card, .usuario-item) {
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: 20px;
+  box-shadow: var(--sombra-clara);
+}
+
+:root:not([data-tema='escuro']) .novo-chamado-card {
+  padding: clamp(22px, 4vw, 36px);
+  margin-top: 24px;
+}
+
+:root:not([data-tema='escuro']) .login-card {
+  padding: clamp(28px, 5vw, 44px);
+  max-width: 440px;
+}
+
+:root:not([data-tema='escuro']) .login-logo h1 {
+  letter-spacing: -1.4px;
+  font-size: 34px;
+}
+
+:root:not([data-tema='escuro']) :is(.login-grupo input, .form-grupo input, .form-grupo textarea, .form-grupo select, .usuarios-form input, .usuarios-form select, .detalhes-form select, .detalhes-form textarea) {
+  background: #fafbfe;
+  border-radius: 11px;
+}
+
+:root:not([data-tema='escuro']) :is(input, select, textarea):focus {
+  background: #fff;
+  border-color: var(--cor-primaria);
+}
+
+:root:not([data-tema='escuro']) :is(.botao, .login-botao, .novo-chamado-submit, .usuarios-form-botao, .detalhes-botao, .alternar-tema) {
+  border-radius: 10px;
+}
+
+:root:not([data-tema='escuro']) :is(.botao-principal, .login-botao, .novo-chamado-submit, .usuarios-form-botao, .detalhes-botao:not(.detalhes-botao-secundario)) {
+  background: linear-gradient(180deg, #7357df, #6246d4);
+  box-shadow: 0 3px 6px rgb(98 70 212 / 16%), inset 0 1px 0 rgb(255 255 255 / 18%);
+}
+
+:root:not([data-tema='escuro']) :is(.botao-principal, .login-botao, .novo-chamado-submit, .usuarios-form-botao, .detalhes-botao:not(.detalhes-botao-secundario)):hover:not(:disabled) {
+  background: var(--cor-primaria-hover);
+}
+
+:root:not([data-tema='escuro']) .detalhes-info-item {
+  border: 1px solid #ececf5;
+  background: #f8f9fc;
+  border-radius: 12px;
+}

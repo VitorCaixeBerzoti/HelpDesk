@@ -1,11 +1,33 @@
 import { useNavigate } from 'react-router-dom'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import './Dashboard.css'
 import { API_URL } from '../config/api.js'
 import QuadroChamados from './QuadroChamados.jsx'
+import AlternarTema from './AlternarTema.jsx'
 
 function Dashboard() {
   const navigate = useNavigate()
+  const menuConta = useRef(null)
+
+  useEffect(() => {
+    function fecharAoClicarFora(event) {
+      const menu = menuConta.current
+      if (menu?.open && !menu.contains(event.target)) menu.open = false
+    }
+    function fecharComEscape(event) {
+      const menu = menuConta.current
+      if (event.key === 'Escape' && menu?.open) {
+        menu.open = false
+        menu.querySelector('summary')?.focus()
+      }
+    }
+    document.addEventListener('pointerdown', fecharAoClicarFora)
+    document.addEventListener('keydown', fecharComEscape)
+    return () => {
+      document.removeEventListener('pointerdown', fecharAoClicarFora)
+      document.removeEventListener('keydown', fecharComEscape)
+    }
+  }, [])
 
   const [chamados, setChamados] = useState([])
   const [filtroStatus, setFiltroStatus] = useState('TODOS')
@@ -99,21 +121,25 @@ function Dashboard() {
             H
           </span>
           <strong>HelpDesk</strong>
-          <span className="marca-divisor" />
-          <span className="marca-legenda">Central de suporte</span>
         </div>
         <nav className="dashboard-acoes" aria-label="Ações da conta">
-          {usuario?.cargo === 'ADMIN' && (
-            <button
-              className="botao botao-secundario"
-              onClick={() => navigate('/usuarios')}
-            >
-              Usuários
-            </button>
-          )}
+          <AlternarTema />
+          <details className="conta-menu" ref={menuConta}>
+          <summary className="dashboard-conta">
+            <span className="conta-avatar" aria-hidden="true">
+              {usuario?.nome?.trim().split(/\s+/).slice(0, 2).map((parte) => parte[0]).join('').toUpperCase() || '…'}
+            </span>
+            <div className="conta-identidade">
+              <strong title={usuario?.nome}>{usuario?.nome || 'Carregando perfil…'}</strong>
+              <span>{({ ADMIN: 'Administrador', TECNICO: 'Técnico', USUARIO: 'Usuário' })[usuario?.cargo] || 'Conta conectada'}</span>
+            </div>
+          </summary>
+          <div className="conta-opcoes">
           <button className="botao botao-sair" onClick={handleLogout}>
-            Sair
+            Sair da conta
           </button>
+          </div>
+          </details>
         </nav>
       </header>
       <section className="dashboard-area">
@@ -122,12 +148,19 @@ function Dashboard() {
             <h1>Quadro de chamados</h1>
             <p>Um lugar para organizar e acompanhar seus atendimentos.</p>
           </div>
+          <div className="dashboard-acoes-quadro">
+          {usuario?.cargo === 'ADMIN' && (
+            <button className="botao botao-principal" onClick={() => navigate('/usuarios')}>
+              Consultar usuários
+            </button>
+          )}
           <button
             className="botao botao-principal"
             onClick={() => navigate('/chamados/novo')}
           >
             + Novo chamado
           </button>
+          </div>
         </div>
         <div className="dashboard-filtros">
           <input

@@ -7,6 +7,10 @@ function Usuarios() {
   const navigate = useNavigate()
 
   const [usuarios, setUsuarios] = useState([])
+  const [busca, setBusca] = useState('')
+  const [filtroCargo, setFiltroCargo] = useState('TODOS')
+  const [mostrarCadastro, setMostrarCadastro] = useState(false)
+  const [erroConsulta, setErroConsulta] = useState('')
 
   const [nome, setNome] = useState('')
   const [email, setEmail] = useState('')
@@ -36,16 +40,16 @@ function Usuarios() {
         const data = await response.json()
 
         if (!response.ok) {
-          setErro(data.mensagem || 'Erro ao carregar usuários')
+          setErroConsulta(data.mensagem || 'Erro ao carregar usuários')
           return
         }
 
-        setErro('')
+        setErroConsulta('')
         setUsuarios(data.usuarios || [])
       } catch (erro) {
         if (controller.signal.aborted) return
         console.error(erro)
-        setErro('Não foi possível carregar os usuários')
+        setErroConsulta('Não foi possível carregar os usuários')
       } finally {
         if (!controller.signal.aborted) setCarregando(false)
       }
@@ -91,6 +95,9 @@ function Usuarios() {
       setEmail('')
       setSenha('')
       setCargo('USUARIO')
+      setMostrarCadastro(false)
+      setBusca('')
+      setFiltroCargo('TODOS')
 
       setCarregando(true)
       setVersao((versao) => versao + 1)
@@ -114,6 +121,12 @@ function Usuarios() {
     return 'Usuário'
   }
 
+  const usuariosFiltrados = usuarios.filter((usuario) => {
+    const termo = busca.trim().toLocaleLowerCase('pt-BR')
+    return (filtroCargo === 'TODOS' || usuario.cargo === filtroCargo) &&
+      `${usuario.nome} ${usuario.email}`.toLocaleLowerCase('pt-BR').includes(termo)
+  })
+
   return (
     <div className="usuarios">
       <div className="usuarios-container">
@@ -125,20 +138,26 @@ function Usuarios() {
         </button>
 
         <div className="usuarios-header">
-          <h1>Gerenciamento de usuários</h1>
-
-          <p>Cadastre e visualize os usuários do sistema.</p>
+          <div>
+            <h1>Consulta de usuários</h1>
+            <p>Encontre pessoas e consulte seus dados e permissões de acesso.</p>
+          </div>
+          <button className="usuarios-novo" aria-expanded={mostrarCadastro} aria-controls="cadastro-usuario" onClick={() => { setMostrarCadastro(!mostrarCadastro); setErro('') }}>
+            {mostrarCadastro ? 'Fechar cadastro' : '+ Novo usuário'}
+          </button>
         </div>
-
-        <div className="usuarios-card">
+        {sucesso && <p className="usuarios-sucesso" role="status">{sucesso}</p>}
+        {mostrarCadastro && <div className="usuarios-card" id="cadastro-usuario">
           <h2>Novo usuário</h2>
 
           <form className="usuarios-form" onSubmit={handleCriarUsuario}>
             <div className="usuarios-form-grupo">
-              <label>Nome</label>
+              <label htmlFor="usuario-nome">Nome</label>
 
               <input
                 type="text"
+                id="usuario-nome"
+                required
                 placeholder="Nome completo"
                 value={nome}
                 onChange={(event) => setNome(event.target.value)}
@@ -146,10 +165,12 @@ function Usuarios() {
             </div>
 
             <div className="usuarios-form-grupo">
-              <label>Email</label>
+              <label htmlFor="usuario-email">Email</label>
 
               <input
                 type="email"
+                id="usuario-email"
+                required
                 placeholder="usuario@email.com"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
@@ -157,10 +178,14 @@ function Usuarios() {
             </div>
 
             <div className="usuarios-form-grupo">
-              <label>Senha</label>
+              <label htmlFor="usuario-senha">Senha</label>
 
               <input
                 type="password"
+                id="usuario-senha"
+                required
+                minLength={6}
+                autoComplete="new-password"
                 placeholder="Senha do usuário"
                 value={senha}
                 onChange={(event) => setSenha(event.target.value)}
@@ -168,9 +193,10 @@ function Usuarios() {
             </div>
 
             <div className="usuarios-form-grupo">
-              <label>Cargo</label>
+              <label htmlFor="usuario-cargo">Cargo</label>
 
               <select
+                id="usuario-cargo"
                 value={cargo}
                 onChange={(event) => setCargo(event.target.value)}
               >
@@ -193,33 +219,48 @@ function Usuarios() {
 
           {erro && <p className="usuarios-erro">{erro}</p>}
 
-          {sucesso && <p className="usuarios-sucesso">{sucesso}</p>}
-        </div>
+        </div>}
 
-        <h2>Usuários cadastrados</h2>
+        <section className="usuarios-consulta" aria-label="Usuários cadastrados">
+          <div className="usuarios-filtros">
+            <label>Buscar usuário
+              <input type="search" placeholder="Nome ou e-mail" value={busca} onChange={(event) => setBusca(event.target.value)} />
+            </label>
+            <label>Cargo
+              <select value={filtroCargo} onChange={(event) => setFiltroCargo(event.target.value)}>
+                <option value="TODOS">Todos os cargos</option>
+                <option value="USUARIO">Usuário</option>
+                <option value="TECNICO">Técnico</option>
+                <option value="ADMIN">Administrador</option>
+              </select>
+            </label>
+          </div>
 
-        {carregando && <p>Carregando usuários...</p>}
+        {carregando && <p role="status">Carregando usuários...</p>}
+        {erroConsulta && <p className="usuarios-erro" role="alert">{erroConsulta}</p>}
 
-        {!carregando && usuarios.length === 0 && (
-          <p>Nenhum usuário cadastrado.</p>
+        {!carregando && !erroConsulta && usuariosFiltrados.length === 0 && (
+          <p className="usuarios-vazio">{usuarios.length ? 'Nenhum usuário encontrado. Tente outro nome, e-mail ou cargo.' : 'Nenhum usuário cadastrado.'}</p>
         )}
 
-        <div className="usuarios-lista">
-          {!carregando &&
-            usuarios.map((usuario) => (
-              <div className="usuario-item" key={usuario.id}>
-                <div className="usuario-item-topo">
-                  <h3>{usuario.nome}</h3>
-
-                  <span className="usuario-cargo">
-                    {traduzirCargo(usuario.cargo)}
-                  </span>
-                </div>
-
-                <p>{usuario.email}</p>
-              </div>
-            ))}
-        </div>
+        {!carregando && !erroConsulta && <>
+          <p className="usuarios-contagem" role="status">{usuariosFiltrados.length} de {usuarios.length} usuários</p>
+          {usuariosFiltrados.length > 0 && <div className="usuarios-tabela-container">
+            <table className="usuarios-tabela">
+              <caption>Usuários cadastrados e permissões de acesso</caption>
+              <thead><tr><th scope="col">Nome</th><th scope="col">E-mail</th><th scope="col">Cargo</th><th scope="col">Cadastrado em</th></tr></thead>
+              <tbody>{usuariosFiltrados.map((usuario) => (
+                <tr key={usuario.id}>
+                  <td><strong>{usuario.nome}</strong></td>
+                  <td>{usuario.email}</td>
+                  <td><span className="usuario-cargo">{traduzirCargo(usuario.cargo)}</span></td>
+                  <td>{new Date(usuario.dataDeCriacao).toLocaleDateString('pt-BR')}</td>
+                </tr>
+              ))}</tbody>
+            </table>
+          </div>}
+        </>}
+        </section>
       </div>
     </div>
   )

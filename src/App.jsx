@@ -23,7 +23,7 @@ function Layout({ children }) {
         pathname === '/dashboard' ? 'app-pagina app-quadro' : 'app-pagina'
       }
     >
-      <AlternarTema />
+      {pathname !== '/dashboard' && <AlternarTema />}
       {children}
     </div>
   )

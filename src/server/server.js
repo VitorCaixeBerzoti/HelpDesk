@@ -73,9 +73,16 @@ function autenticarToken(req, res, next) {
 
 }
 
-api.get('/perfil', autenticarToken, (req, res) => {
+api.get('/perfil', autenticarToken, async (req, res) => {
+    const usuario = await prisma.usuario.findUnique({
+        where: { id: req.usuario.id },
+        select: { id: true, nome: true, cargo: true }
+    })
+    if (!usuario) {
+        return res.status(401).json({ mensagem: 'Conta não encontrada' })
+    }
     return res.status(200).json({
-        usuario: req.usuario
+        usuario: { ...req.usuario, nome: usuario.nome }
     })
 })
 
